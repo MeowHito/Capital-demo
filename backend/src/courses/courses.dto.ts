@@ -1,0 +1,1 @@
+import { IsArray,IsString } from 'class-validator'; export class SubmitQuizDto { @IsString() userId!:string; @IsString() courseId!:string; @IsArray() answers!: {quizId:string;selectedOption:number}[]; }

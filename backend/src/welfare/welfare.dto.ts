@@ -1,0 +1,1 @@
+import { IsEnum,IsString } from 'class-validator'; import { CasePriority } from '@prisma/client'; export class CreateWelfareDto { @IsString() userId!:string; @IsString() category!:string; @IsString() details!:string; @IsEnum(CasePriority) priority!:CasePriority; }

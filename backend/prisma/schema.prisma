@@ -1,0 +1,121 @@
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+  OFFICER
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  DOCS_PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum CasePriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id String @id @default(uuid())
+  studentId String? @unique
+  email String @unique
+  password String
+  name String
+  faculty String?
+  role Role @default(STUDENT)
+  volunteerHours Int @default(0)
+  applications Application[]
+  welfareCases WelfareCase[]
+  quizSubmissions QuizSubmission[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Scholarship {
+  id String @id @default(uuid())
+  title String
+  description String
+  type String
+  amount Float
+  openDate DateTime
+  closeDate DateTime
+  isActive Boolean @default(true)
+  applications Application[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Application {
+  id String @id @default(uuid())
+  scholarshipId String
+  userId String
+  status ApplicationStatus @default(SUBMITTED)
+  documents String[]
+  feedback String?
+  scholarship Scholarship @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([scholarshipId, userId])
+}
+
+model Course {
+  id String @id @default(uuid())
+  title String
+  videoUrl String
+  earnedHours Int @default(1)
+  quizzes Quiz[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Quiz {
+  id String @id @default(uuid())
+  courseId String
+  question String
+  options String[]
+  correctOption Int
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  submissions QuizSubmission[]
+}
+
+model QuizSubmission {
+  id String @id @default(uuid())
+  userId String
+  quizId String
+  isCorrect Boolean
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model WelfareCase {
+  id String @id @default(uuid())
+  userId String
+  category String
+  details String
+  priority CasePriority @default(MEDIUM)
+  status CaseStatus @default(OPEN)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
